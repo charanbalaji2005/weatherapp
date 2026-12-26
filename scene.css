@@ -1,0 +1,278 @@
+/* Scenery colours for each sky */
+.scene {
+  --hills: #3d8a70;
+  --ground: #58a65c;
+  --grass: #3f8748;
+  --leaves: #2f7d51;
+  --trunk: #6d4a35;
+
+  --skin: #c98b61;
+  --hair: #2c1e1b;
+  --top: #ff7a59;
+  --forearm: var(--top);
+  --trousers: #2b3f63;
+  --shoe: #f5f5f5;
+
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+[data-sky="cloudy"] .scene {
+  --hills: #4a7672;
+  --ground: #5f8f68;
+  --grass: #47744f;
+  --leaves: #3c6b55;
+}
+
+[data-sky="rain"] .scene,
+[data-sky="storm"] .scene {
+  --hills: #2c5a5e;
+  --ground: #3d6f5c;
+  --leaves: #28594d;
+}
+
+[data-sky="fog"] .scene {
+  --hills: #6f8280;
+  --ground: #75897a;
+  --grass: #5d7063;
+  --leaves: #5f756c;
+  --trunk: #5f5750;
+}
+
+[data-sky="snow"] .scene {
+  --hills: #a9c2d6;
+  --ground: #e8f1f7;
+  --grass: #b3c8d6;
+  --leaves: #4b7a72;
+}
+
+[data-sky="night"] .scene {
+  --hills: #223a62;
+  --ground: #2b4d5c;
+  --grass: #1f3b4a;
+  --leaves: #1c3c4e;
+  --trunk: #33303f;
+}
+
+.hills { fill: var(--hills); }
+.ground { fill: var(--ground); }
+.leaves { fill: var(--leaves); }
+.trunk { stroke: var(--trunk); stroke-width: 9; }
+.grass { fill: none; stroke: var(--grass); stroke-linecap: round; stroke-width: 2.5; }
+.puddle { fill: #7fb4c9; opacity: 0.7; }
+.tree-snow { display: none; fill: #f4f9fc; }
+[data-sky="snow"] .tree-snow { display: block; }
+.shadow { fill: rgb(0 0 0 / 22%); }
+
+/* Outfits */
+.scene[data-outfit="summer"] { --top: #ff7a59; --forearm: var(--skin); }
+.scene[data-outfit="mild"] { --top: #ef6f5a; }
+.scene[data-outfit="winter"] { --top: #c8443f; --shoe: #5b3a2a; }
+.scene[data-outfit="rain"] { --top: #ffc93c; --shoe: #e4553f; }
+
+.skin { fill: var(--skin); }
+.neck { stroke: var(--skin); stroke-width: 11; }
+.hair { fill: var(--hair); }
+.dark { fill: #1b2230; }
+.mouth { fill: none; stroke: #7a3f2b; stroke-linecap: round; stroke-width: 2; }
+.glasses-arm { stroke: #1b2230; stroke-width: 2; }
+.top { fill: var(--top); }
+.coat-line { stroke: rgb(0 0 0 / 18%); stroke-width: 2; }
+.sleeve,
+.forearm { fill: none; stroke: var(--top); stroke-linecap: round; stroke-width: 12; }
+.forearm { stroke: var(--forearm); stroke-width: 10; }
+.near .sleeve,
+.near .forearm,
+.person > .sleeve,
+.person > .forearm { filter: brightness(0.92); }
+.arm.far,
+.leg.far { filter: brightness(0.72); }
+.trousers { fill: none; stroke: var(--trousers); stroke-linecap: round; stroke-width: 15; }
+.shoe { fill: var(--shoe); }
+.boot { display: none; stroke: var(--shoe); stroke-width: 17; }
+[data-outfit="rain"] .boot,
+[data-outfit="winter"] .boot { display: block; }
+.backpack { fill: #2f9c95; }
+.scarf { fill: #ffd070; }
+.hat { fill: #2f6f9c; }
+.hat-band { stroke: #ffd070; stroke-linecap: round; stroke-width: 8; }
+
+/* Props */
+.umbrella-pole { stroke: #e9eef2; stroke-linecap: round; stroke-width: 4; }
+.umbrella-top { fill: #e4553f; }
+.umbrella-stripe { fill: #ff8a70; }
+.beam { fill: url("#beam"); }
+.torch { stroke: #28303d; stroke-linecap: round; stroke-width: 8; }
+.dog-fur { fill: #d99a55; }
+.dog-neck { stroke: #d99a55; stroke-linecap: round; stroke-width: 15; }
+.dog-ear { fill: #96602f; }
+.dog-leg,
+.tail { fill: none; stroke: #d99a55; stroke-linecap: round; stroke-width: 7; }
+.dog-leg.far { stroke: #b57c3f; }
+.collar { stroke: #e4553f; stroke-linecap: round; stroke-width: 4; }
+.leash { fill: none; stroke: #e4553f; stroke-width: 2; }
+
+/* Walking. --step is the time for two footsteps; the far side is half a step behind */
+.scene {
+  --step: 1.2s;
+}
+
+[data-sky="storm"] .scene {
+  --step: 0.9s;
+}
+
+.leg {
+  transform-origin: 190px 192px;
+  transform: rotate(-20deg);
+  animation: leg var(--step) ease-in-out infinite;
+}
+
+.leg.far {
+  transform: rotate(18deg);
+}
+
+.shin {
+  transform-origin: 190px 229px;
+  animation: shin var(--step) ease-in-out infinite;
+}
+
+.arm {
+  transform-origin: 190px 135px;
+  animation: leg var(--step) ease-in-out infinite;
+}
+
+/* Arms swing opposite to the leg on the same side */
+.leg.far,
+.leg.far .shin,
+.arm.near {
+  animation-delay: calc(var(--step) / -2);
+}
+
+.person {
+  animation: bob calc(var(--step) / 2) ease-in-out infinite;
+}
+
+[data-sky="storm"] .person {
+  transform-origin: 190px 266px;
+  rotate: 6deg;
+}
+
+.shadow {
+  transform-origin: 191px 268px;
+  animation: shadow calc(var(--step) / 2) ease-in-out infinite;
+}
+
+.eye {
+  transform-origin: 205px 98px;
+  animation: blink 4s linear infinite;
+}
+
+.scarf-tail {
+  transform-origin: 184px 125px;
+  animation: flutter 0.9s ease-in-out infinite alternate;
+}
+
+.umbrella {
+  transform-origin: 221px 138px;
+  animation: umbrella 2.4s ease-in-out infinite alternate;
+}
+
+[data-sky="storm"] .umbrella {
+  animation-duration: 0.45s;
+}
+
+.dog {
+  animation: bob 0.3s ease-in-out infinite alternate;
+}
+
+.dog-leg {
+  animation: dog-leg 0.6s ease-in-out infinite;
+}
+
+.dog-leg.far {
+  animation-delay: -0.3s;
+}
+
+.tail {
+  transform-origin: 276px 230px;
+  animation: tail 0.25s ease-in-out infinite alternate;
+}
+
+.ripple {
+  fill: none;
+  stroke: #e3f3fa;
+  stroke-width: 1.5;
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: ripple 1s ease-out infinite;
+}
+
+.leaves {
+  animation: drift 2.5s ease-in-out infinite alternate;
+}
+
+[data-sky="storm"] .leaves {
+  animation-duration: 0.5s;
+}
+
+/* Things further away move more slowly, which gives a feeling of depth */
+.scroll-hills { animation: scroll 40s linear infinite; }
+.scroll-trees { animation: scroll 9s linear infinite; }
+.scroll-ground { animation: scroll calc(var(--step) * 3.4) linear infinite; }
+
+@keyframes scroll {
+  to { transform: translateX(-400px); }
+}
+
+@keyframes leg {
+  0%, 100% { transform: rotate(-25deg); }
+  50% { transform: rotate(23deg); }
+}
+
+@keyframes shin {
+  0%, 100% { transform: rotate(3deg); }
+  25% { transform: rotate(5deg); }
+  50% { transform: rotate(16deg); }
+  72% { transform: rotate(52deg); }
+}
+
+@keyframes bob {
+  0%, 100% { transform: translateY(5px); }
+  50% { transform: translateY(0); }
+}
+
+@keyframes shadow {
+  0%, 100% { transform: scaleX(1.1); }
+  50% { transform: scaleX(0.85); }
+}
+
+@keyframes blink {
+  0%, 94%, 100% { transform: scaleY(1); }
+  97% { transform: scaleY(0.1); }
+}
+
+@keyframes flutter {
+  from { transform: rotate(-9deg) skewY(-5deg); }
+  to { transform: rotate(9deg) skewY(5deg); }
+}
+
+@keyframes umbrella {
+  from { transform: rotate(-3deg); }
+  to { transform: rotate(4deg); }
+}
+
+@keyframes dog-leg {
+  0%, 100% { transform: rotate(-24deg); }
+  50% { transform: rotate(24deg); }
+}
+
+@keyframes tail {
+  from { transform: rotate(-18deg); }
+  to { transform: rotate(18deg); }
+}
+
+@keyframes ripple {
+  from { opacity: 1; transform: scale(0.2); }
+  to { opacity: 0; transform: scale(1.4); }
+}
