@@ -48,3 +48,4 @@ Open `index.html` in a browser while you're online. There is nothing to install,
 ## Built with
 
 HTML, CSS (flexbox, variables and keyframe animations), SVG, JavaScript (`fetch`) and the Open-Meteo API
+# weatherapp
