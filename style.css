@@ -1,4 +1,6 @@
-/* scene.js changes these colours to match the landscape. They fade when the city changes. */
+/* ========== Layout and panels ========== */
+
+/* script.js changes these colours to match the landscape. They fade when the city changes. */
 @property --page-top {
   syntax: "<color>";
   inherits: true;
@@ -812,4 +814,255 @@ main {
   .forecast-range {
     display: none;
   }
+}
+
+/* ========== Weather icons ========== */
+
+/* Weather icons */
+.weather-icon {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.sun-disc {
+  fill: #fcc21b;
+}
+
+.sun-rays {
+  fill: #ffa726;
+  stroke: #ffa726;
+  stroke-linejoin: round;
+  stroke-width: 3;
+  transform-origin: 50px 50px;
+  animation: spin 24s linear infinite;
+}
+
+.moon {
+  fill: #ffca28;
+  transform-origin: 50px 50px;
+  animation: rock 7s ease-in-out infinite alternate;
+}
+
+.star {
+  fill: #fff3c4;
+  animation: twinkle 2.4s ease-in-out infinite alternate;
+}
+
+.star:last-child {
+  animation-delay: -1.3s;
+}
+
+.cloud {
+  fill: #e1eaf0;
+  animation: drift 4s ease-in-out infinite alternate;
+}
+
+.cloud-back {
+  fill: #a9bfcc;
+  animation: drift 5s ease-in-out infinite alternate-reverse;
+}
+
+.drop {
+  stroke: #4fb3f0;
+  stroke-linecap: round;
+  stroke-width: 4;
+  animation: drop 1s linear infinite;
+}
+
+.flake {
+  fill: #8cc9ee;
+  animation: flake 2.6s linear infinite;
+}
+
+.drop:nth-child(2),
+.flake:nth-child(2) {
+  animation-delay: -0.6s;
+}
+
+.drop:nth-child(3),
+.flake:nth-child(3) {
+  animation-delay: -1.3s;
+}
+
+.drop:nth-child(4),
+.flake:nth-child(4) {
+  animation-delay: -1.85s;
+}
+
+.bolt {
+  fill: #ffc928;
+  animation: bolt 5s linear infinite;
+}
+
+.horizon-line {
+  fill: none;
+  stroke: #ffd98a;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 6;
+}
+
+.fog-line {
+  stroke: #a9bfcc;
+  stroke-linecap: round;
+  stroke-width: 5;
+  animation: drift 3s ease-in-out infinite alternate;
+}
+
+.fog-line:nth-child(2) {
+  animation-direction: alternate-reverse;
+}
+
+/* The smaller icons stay still, so the page isn't too busy */
+.hour-icon *,
+.night-icon * {
+  animation: none;
+}
+
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+
+@keyframes rock {
+  from { transform: rotate(-7deg); }
+  to { transform: rotate(7deg); }
+}
+
+@keyframes twinkle {
+  from { opacity: 0.25; }
+  to { opacity: 1; }
+}
+
+@keyframes drift {
+  from { transform: translateX(-3px); }
+  to { transform: translateX(3px); }
+}
+
+@keyframes drop {
+  from { opacity: 0; transform: translate(3px, -10px); }
+  30%, 70% { opacity: 1; }
+  to { opacity: 0; transform: translate(-3px, 16px); }
+}
+
+@keyframes flake {
+  from { opacity: 0; transform: translate(0, -10px); }
+  25%, 75% { opacity: 1; }
+  50% { transform: translate(4px, 5px); }
+  to { opacity: 0; transform: translate(0, 22px); }
+}
+
+@keyframes bolt {
+  0%, 84%, 100% { opacity: 1; }
+  90% { opacity: 0.2; }
+}
+
+/* Keep everything still for people who turn off motion on their device */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
+/* ========== Person ========== */
+
+/* The person by the lake. script.js sets the position and height. */
+.person-box {
+  position: absolute;
+  z-index: -1;
+  aspect-ratio: 160 / 322;
+  /* The feet are 98% of the way down the drawing */
+  transform: translate(-50%, -97.5%);
+}
+
+.person {
+  display: block;
+  height: 100%;
+  overflow: visible;
+}
+
+/* A darker figure suits dark skies */
+[data-night="true"] .person {
+  filter: brightness(0.62) saturate(0.85) hue-rotate(8deg);
+}
+
+[data-sky="storm"] .person,
+[data-sky="rain"] .person,
+[data-sky="fog"] .person {
+  filter: brightness(0.86) saturate(0.85);
+}
+
+.foot-grass {
+  fill: none;
+  stroke: #6f8f43;
+  stroke-linecap: round;
+  stroke-width: 1.8;
+}
+
+[data-sky="snow"] .foot-grass {
+  stroke: #ffffff;
+}
+
+.upper-body {
+  transform-origin: 60px 160px;
+  animation: breathe 4.5s ease-in-out infinite alternate;
+}
+
+/* Now and then the person turns to look along the shore */
+.head {
+  transform-origin: 60px 46px;
+  animation: look 11s ease-in-out infinite;
+}
+
+.shirt {
+  transform-origin: 60px 52px;
+  animation: ripple 1.9s ease-in-out infinite alternate;
+}
+
+.shorts {
+  transform-origin: 60px 112px;
+  animation: ripple 1.5s ease-in-out infinite alternate-reverse;
+}
+
+.scarf-tail {
+  transform-origin: 67px 55px;
+  animation: flutter 0.9s ease-in-out infinite alternate;
+}
+
+.umbrella {
+  transform-origin: 85px 84px;
+  animation: umbrella 2.8s ease-in-out infinite alternate;
+}
+
+[data-sky="storm"] .umbrella {
+  animation-duration: 0.5s;
+}
+
+@keyframes breathe {
+  from { transform: rotate(-0.5deg) scaleY(1); }
+  to { transform: rotate(0.7deg) scaleY(1.012); }
+}
+
+@keyframes look {
+  0%, 40%, 100% { transform: rotate(0); }
+  50%, 78% { transform: translateX(1.5px) rotate(5deg) scaleX(0.93); }
+}
+
+@keyframes ripple {
+  from { transform: skewX(-0.8deg) scaleX(0.99); }
+  to { transform: skewX(2deg) scaleX(1.03); }
+}
+
+@keyframes flutter {
+  from { transform: rotate(-10deg) skewY(-5deg); }
+  to { transform: rotate(9deg) skewY(6deg); }
+}
+
+@keyframes umbrella {
+  from { transform: rotate(-2deg); }
+  to { transform: rotate(4deg); }
 }

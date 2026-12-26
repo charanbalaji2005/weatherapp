@@ -9,11 +9,9 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anek+Latin:wght@400;500;600;700&display=swap">
   <link rel="stylesheet" href="style.css">
-  <link rel="stylesheet" href="animations.css">
-  <link rel="stylesheet" href="person.css">
 </head>
 <body data-sky="clear">
-  <!-- scene.js paints the landscape and the rain here, and person.js draws the person -->
+  <!-- script.js paints the landscape, the rain and the person here -->
   <canvas class="scene-canvas" id="scene-back" aria-hidden="true"></canvas>
   <canvas class="scene-canvas" id="scene-sky" aria-hidden="true"></canvas>
   <canvas class="scene-canvas" id="scene-land" aria-hidden="true"></canvas>
@@ -165,7 +163,7 @@
     </footer>
   </div>
 
-  <!-- display.js copies this row once for each day -->
+  <!-- script.js copies this row once for each day -->
   <template id="forecast-card-template">
     <article class="forecast-card">
       <h3 class="forecast-day"></h3>
@@ -178,7 +176,7 @@
     </article>
   </template>
 
-  <!-- display.js copies this once for each hour -->
+  <!-- script.js copies this once for each hour -->
   <template id="hour-template">
     <div class="hour">
       <p class="hour-time"></p>
@@ -189,11 +187,6 @@
     </div>
   </template>
 
-  <script src="animations.js"></script>
-  <script src="person.js"></script>
-  <script src="scene.js"></script>
-  <script src="display.js"></script>
   <script src="script.js"></script>
-  <script src="search.js"></script>
 </body>
 </html>

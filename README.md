@@ -36,15 +36,8 @@ Open `index.html` in a browser while you're online. There is nothing to install,
 | File | Purpose |
 | --- | --- |
 | `index.html` | Page structure and templates |
-| `style.css` | Layout, panels and responsive styles |
-| `animations.js` | Draws the small weather icons |
-| `animations.css` | Makes the icons move |
-| `scene.js` | Paints the landscape, rain and snow on canvases |
-| `person.js` | Draws the person and their outfits |
-| `person.css` | Movement for the person |
-| `display.js` | Fills in the panels with the weather |
-| `script.js` | Loads the weather and remembers settings |
-| `search.js` | City suggestions and the location button |
+| `style.css` | Layout, panels, responsive styles and animations |
+| `script.js` | Icons, person, landscape, weather panels, data loading and city search |
 
 ## Built with
 
