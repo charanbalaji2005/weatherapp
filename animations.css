@@ -1,20 +1,3 @@
-/* Registering the sky colours lets them fade when the city changes */
-@property --sky-top {
-  syntax: "<color>";
-  inherits: true;
-  initial-value: #3a5262;
-}
-
-@property --sky-bottom {
-  syntax: "<color>";
-  inherits: true;
-  initial-value: #557080;
-}
-
-body {
-  transition: --sky-top 1s, --sky-bottom 1s;
-}
-
 /* Weather icons */
 .weather-icon {
   display: block;
@@ -93,6 +76,14 @@ body {
   animation: bolt 5s linear infinite;
 }
 
+.horizon-line {
+  fill: none;
+  stroke: #ffd98a;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 6;
+}
+
 .fog-line {
   stroke: #a9bfcc;
   stroke-linecap: round;
@@ -104,66 +95,10 @@ body {
   animation-direction: alternate-reverse;
 }
 
-/* The 24 hourly icons stay still, so the page isn't too busy */
-.hour-icon * {
+/* The smaller icons stay still, so the page isn't too busy */
+.hour-icon *,
+.night-icon * {
   animation: none;
-}
-
-/* Moving sky behind the page. --x, --y and --random are 0 to 1, set in animations.js */
-.sky-effects {
-  position: fixed;
-  z-index: -1;
-  inset: 0;
-  overflow: hidden;
-  pointer-events: none;
-}
-
-.sky-effects span {
-  position: absolute;
-  top: calc(var(--y) * 100%);
-  left: calc(var(--x) * 100%);
-}
-
-.sky-effects .sky-rain {
-  top: -6rem;
-  left: calc(var(--x) * 115%);
-  width: 2px;
-  height: 4.5rem;
-  background: linear-gradient(transparent, rgb(255 255 255 / 35%));
-  animation: sky-rain calc(0.7s + var(--random) * 0.5s) linear calc(var(--y) * -1.2s) infinite;
-}
-
-.sky-effects .sky-snow {
-  top: -1rem;
-  width: calc(3px + var(--random) * 5px);
-  aspect-ratio: 1;
-  border-radius: 50%;
-  background-color: rgb(255 255 255 / 60%);
-  animation: sky-snow calc(8s + var(--random) * 8s) linear calc(var(--y) * -16s) infinite;
-}
-
-.sky-star {
-  width: calc(1px + var(--random) * 2px);
-  aspect-ratio: 1;
-  border-radius: 50%;
-  background-color: var(--color-white);
-  animation: twinkle calc(1.5s + var(--random) * 3s) ease-in-out calc(var(--x) * -4s) infinite alternate;
-}
-
-.sky-effects .sky-cloud {
-  left: -45rem;
-  width: calc(24rem + var(--random) * 16rem);
-  height: 11rem;
-  border-radius: 50%;
-  background: radial-gradient(closest-side, rgb(255 255 255 / 13%), transparent);
-  animation: sky-cloud calc(50s + var(--random) * 40s) linear calc(var(--x) * -90s) infinite;
-}
-
-.sky-effects .sky-flash {
-  inset: 0;
-  background-color: #cfc8ff;
-  opacity: 0;
-  animation: sky-flash 10s linear infinite;
 }
 
 @keyframes spin {
@@ -203,26 +138,6 @@ body {
   90% { opacity: 0.2; }
 }
 
-@keyframes sky-rain {
-  from { transform: rotate(8deg) translateY(0); }
-  to { transform: rotate(8deg) translateY(calc(100vh + 12rem)); }
-}
-
-@keyframes sky-snow {
-  50% { transform: translate(2.5rem, 50vh); }
-  to { transform: translate(0, calc(100vh + 2rem)); }
-}
-
-@keyframes sky-cloud {
-  to { transform: translateX(calc(100vw + 90rem)); }
-}
-
-/* One soft flash every 10 seconds, so it isn't a strobe */
-@keyframes sky-flash {
-  0%, 92%, 100% { opacity: 0; }
-  94% { opacity: 0.22; }
-}
-
 /* Keep everything still for people who turn off motion on their device */
 @media (prefers-reduced-motion: reduce) {
   *,
@@ -230,11 +145,5 @@ body {
   *::after {
     animation: none !important;
     transition: none !important;
-  }
-
-  .sky-rain,
-  .sky-snow,
-  .sky-cloud {
-    display: none;
   }
 }

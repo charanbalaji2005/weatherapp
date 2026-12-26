@@ -26,6 +26,9 @@ const RAISED_CLOUDS = place(BACK_CLOUD + CLOUD, 0, -14);
 const SMALL_SUN = place(SUN, 32, -4, 0.7);
 const SMALL_MOON = place(MOON, 34, -4, 0.65);
 
+const SUN_ON_HORIZON = `<path class="sun-disc" d="M26 72a24 24 0 0 1 48 0Z"/><path class="horizon-line" d="M12 82h76"/>`;
+const HORIZON_ARROW = `<path class="horizon-line" d="M50 32V8m-11 10 11-11 11 11"/>`;
+
 // The names match "icon" in the CONDITIONS list in script.js.
 const ICONS = {
   sun: SUN,
@@ -39,38 +42,10 @@ const ICONS = {
   snow: SNOW + RAISED_CLOUDS,
   storm: RAIN + BOLT + RAISED_CLOUDS,
   unknown: CLOUD,
+  sunrise: SUN_ON_HORIZON + place(HORIZON_ARROW, 0, 0),
+  sunset: SUN_ON_HORIZON + `<g transform="rotate(180 50 19)">${HORIZON_ARROW}</g>`,
 };
 
 function drawIcon(element, name) {
   element.innerHTML = `<svg class="weather-icon" viewBox="0 0 100 100" aria-hidden="true">${ICONS[name]}</svg>`;
-}
-
-// What moves across the page background for each sky theme.
-const SKY_EFFECTS = {
-  clear: [],
-  night: [{ type: "sky-star", count: 60 }],
-  cloudy: [{ type: "sky-cloud", count: 5 }],
-  fog: [{ type: "sky-cloud", count: 7 }],
-  rain: [{ type: "sky-rain", count: 70 }],
-  snow: [{ type: "sky-snow", count: 50 }],
-  storm: [{ type: "sky-rain", count: 90 }, { type: "sky-flash", count: 1 }],
-};
-
-function drawSky(sky) {
-  const layer = document.querySelector("#sky-effects");
-  if (layer.dataset.sky === sky) return;
-  layer.dataset.sky = sky;
-
-  const pieces = SKY_EFFECTS[sky].flatMap(({ type, count }) =>
-    Array.from({ length: count }, () => {
-      const piece = document.createElement("span");
-      piece.className = type;
-      // Random values stop the pieces from moving in step with each other.
-      piece.style.setProperty("--x", Math.random());
-      piece.style.setProperty("--y", Math.random());
-      piece.style.setProperty("--random", Math.random());
-      return piece;
-    })
-  );
-  layer.replaceChildren(...pieces);
 }

@@ -10,13 +10,18 @@
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anek+Latin:wght@400;500;600;700&display=swap">
   <link rel="stylesheet" href="style.css">
   <link rel="stylesheet" href="animations.css">
-  <link rel="stylesheet" href="scene.css">
+  <link rel="stylesheet" href="person.css">
 </head>
-<!-- script.js changes data-sky to match the weather, and style.css sets the colours -->
-<body data-sky="cloudy">
-  <div class="sky-effects" id="sky-effects" aria-hidden="true"></div>
+<body data-sky="clear">
+  <!-- scene.js paints the landscape and the rain here, and person.js draws the person -->
+  <canvas class="scene-canvas" id="scene-back" aria-hidden="true"></canvas>
+  <canvas class="scene-canvas" id="scene-sky" aria-hidden="true"></canvas>
+  <canvas class="scene-canvas" id="scene-land" aria-hidden="true"></canvas>
+  <canvas class="scene-canvas" id="scene-front" aria-hidden="true"></canvas>
+  <canvas class="weather-canvas" id="weather-canvas" aria-hidden="true"></canvas>
+  <div class="person-box" id="person" aria-hidden="true"></div>
 
-  <div class="page">
+  <div class="page hero-area">
     <header class="site-header">
       <h1 class="site-title">WeatherNow</h1>
 
@@ -49,102 +54,145 @@
       <!-- Hidden until the first forecast arrives -->
       <div class="weather" id="weather" hidden>
         <section class="current" aria-labelledby="current-city">
-          <div class="current-details">
-            <div class="city-row">
-              <h2 class="current-city" id="current-city"></h2>
-              <button class="save-button" id="save-button" type="button" aria-pressed="false">
-                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 2.8 5.7 6.2.9-4.5 4.4 1.1 6.2L12 17.3l-5.6 2.9 1.1-6.2L3 9.600l6.2-.9Z"/></svg>
-                <span class="save-text">Save</span>
-              </button>
-            </div>
-            <p class="current-region"></p>
-            <p class="current-temp"></p>
-            <p class="current-condition"></p>
+          <div class="city-row">
+            <h2 class="current-city" id="current-city"></h2>
+            <button class="save-button" id="save-button" type="button" aria-pressed="false">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 2.8 5.7 6.2.9-4.5 4.4 1.1 6.2L12 17.3l-5.6 2.9 1.1-6.2L3 9.6l6.2-.9Z"/></svg>
+              <span class="save-text">Save</span>
+            </button>
+          </div>
+          <p class="current-region"></p>
+          <p class="current-temp"></p>
+          <p class="current-condition"></p>
+          <div class="current-lines">
+            <p class="current-range"></p>
+            <p>Feels like <span class="current-feels-like"></span></p>
             <p class="current-date"></p>
           </div>
+        </section>
 
-          <dl class="current-stats">
-            <div class="stat">
-              <dt class="stat-label">Feels like</dt>
-              <dd class="stat-value current-feels-like"></dd>
-            </div>
-            <div class="stat">
-              <dt class="stat-label">Humidity</dt>
-              <dd class="stat-value current-humidity"></dd>
-            </div>
-            <div class="stat">
-              <dt class="stat-label">Wind</dt>
-              <dd class="stat-value current-wind"></dd>
-            </div>
-          </dl>
-
-          <!-- scene.js draws the walking person here -->
-          <div class="current-scene" aria-hidden="true"></div>
+        <section class="panel alerts" id="alerts" aria-labelledby="alerts-title" hidden>
+          <h2 class="panel-label" id="alerts-title">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 22 20H2Z"/><path class="cut" d="M12 9v5m0 3v.1"/></svg>
+            Weather heads-up
+          </h2>
+          <ul class="alert-list"></ul>
+          <p class="panel-note">Worked out from the forecast. This is not an official warning.</p>
         </section>
 
         <section class="panel" aria-labelledby="hourly-title">
-          <h2 class="panel-title" id="hourly-title">Next 24 hours</h2>
-          <p class="panel-note">Temperature, with the <span class="rain-key">chance of rain</span> below</p>
-          <div class="hourly-row" role="group" aria-labelledby="hourly-title" tabindex="0"></div>
+          <h2 class="visually-hidden" id="hourly-title">Next 24 hours</h2>
+          <p class="summary"></p>
+          <div class="hourly-row scroll-row" role="group" aria-labelledby="hourly-title" tabindex="0"></div>
         </section>
 
-        <section class="panel" aria-labelledby="forecast-title">
-          <h2 class="panel-title" id="forecast-title">7-day forecast</h2>
-          <div class="forecast-row" role="group" aria-labelledby="forecast-title" tabindex="0"></div>
-        </section>
+        <div class="panel-grid">
+          <section class="panel" aria-labelledby="rain-title">
+            <h2 class="panel-label" id="rain-title">Rain and snow, mm each hour</h2>
+            <div class="rain-row scroll-row" role="group" aria-labelledby="rain-title" tabindex="0"></div>
+            <p class="rain-empty" hidden>None expected in the next 24 hours.</p>
+          </section>
 
-        <section class="panel" aria-labelledby="details-title">
-          <h2 class="panel-title" id="details-title">Today's details</h2>
-          <dl class="details">
-            <div>
-              <dt>Chance of rain</dt>
-              <dd class="detail-rain"></dd>
+          <section class="panel compare" aria-labelledby="compare-title">
+            <h2 class="panel-label" id="compare-title">Today's temperature</h2>
+            <div class="compare-body">
+              <p class="compare-text"></p>
+              <p class="compare-value"></p>
             </div>
-            <div>
-              <dt>UV index</dt>
-              <dd class="detail-uv"></dd>
-            </div>
-            <div>
-              <dt>Sunrise</dt>
-              <dd class="detail-sunrise"></dd>
-            </div>
-            <div>
-              <dt>Sunset</dt>
-              <dd class="detail-sunset"></dd>
-            </div>
-          </dl>
-        </section>
+          </section>
+
+          <section class="panel forecast" aria-labelledby="forecast-title">
+            <h2 class="panel-label" id="forecast-title">7-day forecast</h2>
+            <div class="forecast-list"></div>
+          </section>
+
+          <div class="tiles">
+            <section class="panel tile">
+              <h2 class="panel-label">UV index</h2>
+              <p class="tile-value tile-uv"></p>
+              <p class="tile-note tile-uv-note"></p>
+              <div class="meter" aria-hidden="true"><span class="meter-dot uv-dot"></span></div>
+            </section>
+            <section class="panel tile">
+              <h2 class="panel-label">Air quality (US AQI)</h2>
+              <p class="tile-value tile-air"></p>
+              <p class="tile-note tile-air-note"></p>
+              <div class="meter" aria-hidden="true"><span class="meter-dot air-dot"></span></div>
+            </section>
+            <section class="panel tile">
+              <h2 class="panel-label">Wind</h2>
+              <p class="tile-value tile-wind"></p>
+              <p class="tile-note tile-wind-note"></p>
+              <svg class="compass" viewBox="0 0 60 60" aria-hidden="true">
+                <circle cx="30" cy="30" r="27"/><path d="M30 3v5M30 52v5M3 30h5M52 30h5"/>
+                <path class="compass-arrow" d="M30 12 38 42 30 36 22 42Z"/>
+              </svg>
+            </section>
+            <section class="panel tile">
+              <h2 class="panel-label">Humidity</h2>
+              <p class="tile-value tile-humidity"></p>
+              <p class="tile-note tile-humidity-note"></p>
+            </section>
+            <section class="panel tile">
+              <h2 class="panel-label">Pressure</h2>
+              <p class="tile-value tile-pressure"></p>
+              <p class="tile-note">At sea level</p>
+            </section>
+            <section class="panel tile">
+              <h2 class="panel-label">Visibility</h2>
+              <p class="tile-value tile-visibility"></p>
+              <p class="tile-note tile-visibility-note"></p>
+            </section>
+            <section class="panel tile">
+              <h2 class="panel-label">Sunrise and sunset</h2>
+              <svg class="sun-arc" viewBox="0 0 200 92" aria-hidden="true">
+                <path d="M15 82A85 72 0 0 1 185 82"/><path class="sun-ground" d="M2 82H198"/><circle class="sun-now" r="8"/>
+              </svg>
+              <div class="sun-times"><p class="tile-sunrise"></p><p class="tile-sunset"></p></div>
+            </section>
+            <section class="panel tile">
+              <h2 class="panel-label">Moon</h2>
+              <p class="tile-note tile-moon-note"></p>
+              <svg class="moon-picture" viewBox="0 0 60 60" aria-hidden="true"><circle cx="30" cy="30" r="26"/><path class="moon-lit"/></svg>
+            </section>
+          </div>
+        </div>
       </div>
     </main>
 
     <footer class="site-footer">
-      <p>Weather data by <a href="https://open-meteo.com/">Open-Meteo.com</a></p>
+      <p>Weather data by <a href="https://open-meteo.com/">Open-Meteo.com</a>. Air quality from CAMS.</p>
     </footer>
   </div>
 
-  <!-- script.js copies this card once for each day -->
+  <!-- display.js copies this row once for each day -->
   <template id="forecast-card-template">
     <article class="forecast-card">
       <h3 class="forecast-day"></h3>
-      <span class="forecast-icon" role="img"></span>
-      <p class="forecast-max"><span class="visually-hidden">High </span><span class="max-value"></span></p>
+      <p class="forecast-rain"><span class="visually-hidden">Chance of rain </span><svg class="drop-icon" viewBox="0 0 12 16" aria-hidden="true"><path d="M6 0C8 4 12 7 12 10.5A6 5.5 0 0 1 0 10.5C0 7 4 4 6 0Z"/></svg><span class="rain-value"></span></p>
+      <span class="forecast-icon day-icon" role="img"></span>
+      <span class="forecast-icon night-icon" role="img"></span>
       <div class="forecast-range" aria-hidden="true"><div class="forecast-bar"></div></div>
+      <p class="forecast-max"><span class="visually-hidden">High </span><span class="max-value"></span></p>
       <p class="forecast-min"><span class="visually-hidden">Low </span><span class="min-value"></span></p>
     </article>
   </template>
 
-  <!-- script.js copies this once for each hour -->
+  <!-- display.js copies this once for each hour -->
   <template id="hour-template">
     <div class="hour">
       <p class="hour-time"></p>
       <span class="hour-icon" role="img"></span>
       <p class="hour-temp"></p>
-      <p class="hour-rain"><span class="visually-hidden">Chance of rain </span><span class="rain-value"></span></p>
+      <div class="hour-point" aria-hidden="true"></div>
+      <p class="hour-rain"><span class="visually-hidden">Chance of rain </span><svg class="drop-icon" viewBox="0 0 12 16" aria-hidden="true"><path d="M6 0C8 4 12 7 12 10.5A6 5.5 0 0 1 0 10.5C0 7 4 4 6 0Z"/></svg><span class="rain-value"></span></p>
     </div>
   </template>
 
   <script src="animations.js"></script>
+  <script src="person.js"></script>
   <script src="scene.js"></script>
+  <script src="display.js"></script>
   <script src="script.js"></script>
   <script src="search.js"></script>
 </body>

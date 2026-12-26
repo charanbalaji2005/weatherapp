@@ -1,5 +1,7 @@
 const GEOCODING_URL = "https://geocoding-api.open-meteo.com/v1/search";
 const FORECAST_URL = "https://api.open-meteo.com/v1/forecast";
+const AIR_QUALITY_URL = "https://air-quality-api.open-meteo.com/v1/air-quality";
+const REFRESH_TIME = 15 * 60 * 1000; // Open-Meteo updates the current weather every 15 minutes
 const DEFAULT_PLACE = {
   id: 1277333,
   name: "Bengaluru",
@@ -45,13 +47,9 @@ const UNKNOWN_CONDITION = { label: "Conditions unavailable", icon: "unknown", sk
 
 const searchMessage = document.querySelector("#search-message");
 const weatherSection = document.querySelector("#weather");
-const forecastRow = document.querySelector(".forecast-row");
-const hourlyRow = document.querySelector(".hourly-row");
 const saveButton = document.querySelector("#save-button");
 const savedCitiesNav = document.querySelector("#saved-cities");
 const unitButtons = document.querySelectorAll(".unit-button");
-const cardTemplate = document.querySelector("#forecast-card-template");
-const hourTemplate = document.querySelector("#hour-template");
 
 // ---------- Settings kept in this browser ----------
 
@@ -80,47 +78,7 @@ let shownWeather = null;
 
 // Goes up with every search, so a slow old reply can't replace a newer one.
 let latestSearch = 0;
-
-// ---------- Small helpers ----------
-
-function getCondition(code) {
-  return CONDITIONS[code] || UNKNOWN_CONDITION;
-}
-
-// After dark, swap pictures that show the sun.
-function getIcon(condition, isDay) {
-  if (isDay) return condition.icon;
-  if (condition.icon === "showers") return "rain";
-  return condition.icon.replace("sun", "moon");
-}
-
-function setText(selector, text) {
-  document.querySelector(selector).textContent = text;
-}
-
-// The API always sends Celsius, so switching units doesn't need a new request.
-function formatDegrees(celsius) {
-  const value = unit === "F" ? (celsius * 9) / 5 + 32 : celsius;
-  return `${Math.round(value)}°`;
-}
-
-function getRegion(place) {
-  return [place.admin1, place.country].filter(Boolean).join(", ");
-}
-
-function labelIcon(element, condition, icon) {
-  drawIcon(element, icon);
-  element.title = condition.label;
-  element.setAttribute("aria-label", condition.label);
-}
-
-function describeUv(index) {
-  if (index < 3) return "Low";
-  if (index < 6) return "Moderate";
-  if (index < 8) return "High";
-  if (index < 11) return "Very high";
-  return "Extreme";
-}
+let lastLoaded = 0;
 
 // ---------- Open-Meteo requests ----------
 
@@ -138,120 +96,36 @@ async function findPlaces(name, count) {
   return data.results || [];
 }
 
-// Gets the weather for a place's coordinates.
-function fetchWeather(place) {
+// Gets the weather for a place's coordinates. "past_days" adds yesterday, to compare with today.
+function fetchForecast({ latitude, longitude }) {
   return fetchJson(FORECAST_URL, {
-    latitude: place.latitude,
-    longitude: place.longitude,
-    current: "temperature_2m,relative_humidity_2m,apparent_temperature,is_day,weather_code,wind_speed_10m",
-    hourly: "temperature_2m,precipitation_probability,weather_code,is_day",
-    daily: "weather_code,temperature_2m_max,temperature_2m_min,sunrise,sunset,uv_index_max,precipitation_probability_max",
-    forecast_hours: 24,
+    latitude,
+    longitude,
+    current:
+      "temperature_2m,relative_humidity_2m,apparent_temperature,is_day,weather_code,precipitation,wind_speed_10m,wind_direction_10m,wind_gusts_10m,pressure_msl,visibility,dew_point_2m",
+    hourly:
+      "temperature_2m,apparent_temperature,precipitation_probability,precipitation,weather_code,is_day,wind_gusts_10m",
+    daily:
+      "weather_code,temperature_2m_max,temperature_2m_min,sunrise,sunset,uv_index_max,precipitation_probability_max",
+    past_days: 1,
+    forecast_days: 7,
     timezone: "auto",
   });
 }
 
-// ---------- Drawing the page ----------
-
-function showCurrent(place, current) {
-  const condition = getCondition(current.weather_code);
-
-  setText(".current-city", place.name);
-  setText(".current-region", getRegion(place));
-  setText(".current-temp", formatDegrees(current.temperature_2m) + unit);
-  setText(".current-condition", condition.label);
-  setText(".current-feels-like", formatDegrees(current.apparent_temperature) + unit);
-  setText(".current-humidity", `${current.relative_humidity_2m}%`);
-  setText(".current-wind", `${Math.round(current.wind_speed_10m)} km/h`);
-
-  // current.time is already the local time in that city.
-  const date = new Date(current.time);
-  const day = date.toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long" });
-  setText(".current-date", `${day}, ${current.time.slice(11)} local time`);
+// Air quality is an extra. If it fails, the rest of the page still works.
+async function fetchAirQuality({ latitude, longitude }) {
+  try {
+    const data = await fetchJson(AIR_QUALITY_URL, { latitude, longitude, current: "us_aqi,pm2_5" });
+    return data.current;
+  } catch {
+    return null;
+  }
 }
 
-function showSky(current) {
-  const condition = getCondition(current.weather_code);
-  const isDay = Boolean(current.is_day);
-  const sky = condition.sky === "clear" && !isDay ? "night" : condition.sky;
-
-  document.body.dataset.sky = sky;
-  drawSky(sky);
-  drawScene(document.querySelector(".current-scene"), {
-    sky,
-    icon: getIcon(condition, isDay),
-    temperature: current.temperature_2m,
-    isDay,
-  });
-}
-
-function showHourly(hourly, current) {
-  // The first hour uses the live reading, so it matches the big temperature.
-  const now = { temperature: current.temperature_2m, code: current.weather_code, isDay: current.is_day };
-
-  const hours = hourly.time.map((time, index) => {
-    const hour = hourTemplate.content.cloneNode(true);
-    const { temperature, code, isDay } =
-      index === 0
-        ? now
-        : { temperature: hourly.temperature_2m[index], code: hourly.weather_code[index], isDay: hourly.is_day[index] };
-    const condition = getCondition(code);
-
-    hour.querySelector(".hour-time").textContent = index === 0 ? "Now" : time.slice(11);
-    labelIcon(hour.querySelector(".hour-icon"), condition, getIcon(condition, isDay));
-    hour.querySelector(".hour-temp").textContent = formatDegrees(temperature);
-    hour.querySelector(".rain-value").textContent = `${hourly.precipitation_probability[index] ?? 0}%`;
-    return hour;
-  });
-
-  hourlyRow.replaceChildren(...hours);
-}
-
-function showForecast(daily) {
-  // Every bar shares one scale: the coldest and warmest temperatures of the week.
-  const weekMin = Math.min(...daily.temperature_2m_min);
-  const weekMax = Math.max(...daily.temperature_2m_max);
-  const weekRange = weekMax - weekMin || 1;
-
-  const cards = daily.time.map((date, index) => {
-    const card = cardTemplate.content.cloneNode(true);
-    const condition = getCondition(daily.weather_code[index]);
-    const max = daily.temperature_2m_max[index];
-    const min = daily.temperature_2m_min[index];
-    const weekday = new Date(`${date}T00:00`).toLocaleDateString("en-GB", { weekday: "short" });
-
-    card.querySelector(".forecast-day").textContent = index === 0 ? "Today" : weekday;
-    labelIcon(card.querySelector(".forecast-icon"), condition, condition.icon);
-    card.querySelector(".max-value").textContent = formatDegrees(max);
-    card.querySelector(".min-value").textContent = formatDegrees(min);
-
-    const bar = card.querySelector(".forecast-bar");
-    bar.style.top = `${((weekMax - max) / weekRange) * 100}%`;
-    bar.style.bottom = `${((min - weekMin) / weekRange) * 100}%`;
-
-    return card;
-  });
-
-  forecastRow.replaceChildren(...cards);
-}
-
-function showDetails(daily) {
-  const uv = daily.uv_index_max[0];
-  const sunrise = daily.sunrise[0];
-  const sunset = daily.sunset[0];
-  // Near the poles the sun may not rise or set at all.
-  const hasSunrise = sunrise < sunset;
-
-  setText(".detail-rain", `${daily.precipitation_probability_max[0] ?? 0}%`);
-  setText(".detail-uv", uv === null ? "Not available" : `${Math.round(uv)} ${describeUv(Math.round(uv))}`);
-  setText(".detail-sunrise", hasSunrise ? sunrise.slice(11) : "None today");
-  setText(".detail-sunset", hasSunrise ? sunset.slice(11) : "None today");
-}
-
-function showTemperatures() {
-  showCurrent(shownPlace, shownWeather.current);
-  showHourly(shownWeather.hourly, shownWeather.current);
-  showForecast(shownWeather.daily);
+async function fetchWeather(place) {
+  const [forecast, air] = await Promise.all([fetchForecast(place), fetchAirQuality(place)]);
+  return { ...forecast, air };
 }
 
 // ---------- Saved cities ----------
@@ -319,13 +193,12 @@ async function load(label, findPlace) {
     shownPlace = { id, name, admin1, country, latitude, longitude };
     shownWeather = weather;
 
-    showTemperatures();
-    showDetails(weather.daily);
-    showSky(weather.current);
-    showSavedCities();
     weatherSection.hidden = false;
-    hourlyRow.scrollLeft = 0;
-    forecastRow.scrollLeft = 0;
+    showSavedCities();
+    showWeather(shownPlace, shownWeather, unit);
+    showSky(shownWeather);
+    resetScrolling();
+    lastLoaded = Date.now();
     searchMessage.textContent = "";
 
     // Your exact location is never stored, only cities you choose.
@@ -356,11 +229,30 @@ unitButtons.forEach((button) => {
     unit = button.dataset.unit;
     writeSetting("unit", unit);
     showUnit();
-    if (shownWeather) showTemperatures();
+    if (shownWeather) showWeather(shownPlace, shownWeather, unit);
   });
 });
 
 saveButton.addEventListener("click", toggleSaved);
+
+// Quietly updates the weather every 15 minutes, and when you come back to the tab.
+async function refresh() {
+  if (document.hidden || !shownPlace || Date.now() - lastLoaded < REFRESH_TIME) return;
+  const thisSearch = latestSearch;
+  lastLoaded = Date.now();
+  try {
+    const weather = await fetchWeather(shownPlace);
+    if (thisSearch !== latestSearch) return;
+    shownWeather = weather;
+    showWeather(shownPlace, shownWeather, unit);
+    showSky(shownWeather);
+  } catch (error) {
+    console.error(error); // Keep showing the last weather. It tries again in 15 minutes.
+  }
+}
+
+setInterval(refresh, 60 * 1000);
+document.addEventListener("visibilitychange", refresh);
 
 showUnit();
 showSavedCities();

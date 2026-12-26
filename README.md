@@ -8,20 +8,18 @@ I'm building this during my web development internship at SkillMe. Week 1 was th
 
 ## Features
 
-- Search for any city, with suggestions as you type
-- Use your current location
-- Switch between °C and °F
-- Save favourite cities, and reopen on the last city you viewed
-- Current temperature, conditions, wind, humidity and feels-like temperature
-- Background colour that changes with the weather and at night
-- Animated person who walks through the weather, with clothes and props that match it: a raincoat and umbrella, a winter coat and scarf, sunglasses and a dog, or a torch at night
-- Animated weather icons, with moving rain, snow, clouds, stars and lightning in the background
-- Animations switch off for people who have reduced motion set on their device
-- Hourly forecast for the next 24 hours, with the chance of rain
-- Sunrise, sunset, UV index and chance of rain for today
-- 7-day forecast with bars that compare each day's low and high across the week
-- Messages for loading, unknown cities and connection problems
-- Layout that adapts to small screens
+- Animated lake landscape that changes with the weather: sun, sunset, stars, clouds, fog, rain, snow and lightning
+- A person by the lake whose clothes match the weather and temperature
+- Wind speed that moves the grass, clouds and rain
+- Search for any city, with suggestions as you type, or use your current location
+- Hourly forecast with a temperature curve, sunrise and sunset, and the chance of rain
+- Hourly rain and snow bars
+- 7-day forecast with day and night icons, and a comparison with yesterday
+- Heads-up messages for storms, extreme heat or cold, heavy rain, strong wind, extreme UV and unhealthy air (worked out from the forecast, not official warnings)
+- UV index, air quality, wind, humidity, pressure, visibility, sun position and moon phase
+- °C and °F, saved cities, and reopening on the last city you viewed
+- Updates by itself every 15 minutes
+- Works on small screens, with a keyboard, and with reduced motion turned on
 
 ## Run it
 
@@ -31,21 +29,24 @@ Open `index.html` in a browser while you're online. There is nothing to install,
 
 1. The [Geocoding API](https://open-meteo.com/en/docs/geocoding-api) turns the city name into coordinates.
 2. The [Forecast API](https://open-meteo.com/en/docs) returns the weather for those coordinates.
+3. The [Air Quality API](https://open-meteo.com/en/docs/air-quality-api) adds the air quality.
 
 ## Files
 
 | File | Purpose |
 | --- | --- |
-| `index.html` | Page structure and the forecast card template |
-| `style.css` | Layout, sky colours and responsive styles |
-| `animations.js` | Draws the weather icons and sky effects |
-| `animations.css` | Makes the icons and sky move |
-| `scene.js` | Draws the walking person and scenery |
-| `scene.css` | Colours and movement for the scene |
-| `script.js` | Loads the weather, updates the page and remembers settings |
+| `index.html` | Page structure and templates |
+| `style.css` | Layout, panels and responsive styles |
+| `animations.js` | Draws the small weather icons |
+| `animations.css` | Makes the icons move |
+| `scene.js` | Paints the landscape, rain and snow on canvases |
+| `person.js` | Draws the person and their outfits |
+| `person.css` | Movement for the person |
+| `display.js` | Fills in the panels with the weather |
+| `script.js` | Loads the weather and remembers settings |
 | `search.js` | City suggestions and the location button |
 
 ## Built with
 
-HTML, CSS (flexbox, variables and keyframe animations), SVG, JavaScript (`fetch`) and the Open-Meteo API
+HTML, CSS (flexbox, variables and keyframe animations), SVG, Canvas, JavaScript (`fetch`) and the Open-Meteo API
 # weatherapp
